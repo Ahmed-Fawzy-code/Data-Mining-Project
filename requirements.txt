@@ -1,0 +1,11 @@
+gradio>=6.0,<7.0
+pandas
+numpy
+matplotlib
+joblib
+huggingface-hub
+
+# The bundled model was exported with scikit-learn 1.6.1.
+# Python 3.14 requires a newer scikit-learn release.
+scikit-learn==1.6.1; python_version < "3.14"
+scikit-learn>=1.8,<1.9; python_version >= "3.14"
