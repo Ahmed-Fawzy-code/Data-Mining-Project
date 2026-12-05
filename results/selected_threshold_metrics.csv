@@ -1,0 +1,2 @@
+threshold,accuracy,precision,recall,f1,roc_auc,pr_auc,specificity,false_positive_rate,true_negatives,false_positives,false_negatives,true_positives,model
+0.32394436968627605,0.896763621466612,0.6504629629629629,0.7356020942408377,0.6904176904176904,0.9251441125540024,0.7311421226648158,0.9266634288489558,0.0733365711510442,1908,151,101,281,Tuned random forest

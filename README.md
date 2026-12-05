@@ -1,103 +1,71 @@
-# E-Commerce Purchase Prediction
+# Project 6 — E-Commerce Purchase Prediction & Behavior Mining
 
-A local Gradio application that estimates whether an e-commerce visitor session will result in a purchase. It uses a saved Random Forest model bundle and includes both a standalone Python app and a Jupyter notebook version.
+This project analyzes the UCI Online Shoppers Purchasing Intention Dataset, compares purchase classifiers, discovers browsing-session segments, and serves real model predictions through Gradio.
 
-## Project structure
+## Project contents
 
 ```text
-Data mining project/
-├── Ecommerce_Local_Gradio_App.py
-├── Ecommerce_Local_Gradio_App.ipynb
-├── requirements.txt
-└── models/
-    └── model_bundle.joblib
+Ecommerce_Local_Gradio_App.py   Railway-ready prediction and segment interface
+Ecommerce_Local_Gradio_App.ipynb  Optional notebook launcher
+Project_6_Analysis.ipynb         End-to-end, reproducible project workflow
+project_workflow.py              Data checks, EDA, training, clustering, and reports
+requirements.txt                 Runtime and analysis dependencies
+data/raw/                         Original UCI archive and CSV
+data/README.md                    Dataset citation and license
+models/model_bundle.joblib        Trained prediction and K-Means pipelines
+results/                          Generated metrics, charts, profiles, and report
+Dockerfile, railway.json          Railway deployment configuration
 ```
 
-Both app versions load the model bundle from `models/model_bundle.joblib` when it is present. If it is absent, they download `model_bundle.joblib` from the configured Hugging Face model repository. The bundle contains the trained model, fitted scaler, feature metadata, category options, and default input values.
+## Dataset
 
-## Requirements
+The project uses the UCI [Online Shoppers Purchasing Intention Dataset](https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset), DOI [10.24432/C5F88Q](https://doi.org/10.24432/C5F88Q), licensed under CC BY 4.0. It contains session-level browsing and visitor attributes; `Revenue` indicates whether a session resulted in a purchase. See [data/README.md](data/README.md) for attribution.
 
-- Python with a version supported by the packages in `requirements.txt`
-- The model bundle at `models/model_bundle.joblib`
+## Reproduce the analysis
 
-Install the project dependencies from the project directory:
+Use Python 3.13 or newer with the environment in `requirements.txt`:
 
 ```powershell
 python -m pip install -r requirements.txt
+python project_workflow.py
 ```
 
-If you use a virtual environment, activate it before installing packages and launching the app.
+The reproducible run:
 
-## Run the standalone application
+- Summarizes missing values, repeated feature rows, target balance, and IQR outliers.
+- Removes repeated feature rows before splitting; no conflicting target labels were found among those duplicates.
+- Creates ten EDA plots with data-derived written interpretations.
+- Engineers page totals, browsing duration, average duration, and browsing-share features.
+- Uses a stratified holdout and cross-validation. Imputation, one-hot encoding, scaling, and feature selection are fitted inside training folds.
+- Compares a dummy baseline, logistic regression, decision tree, random forest, and a feature-selected logistic model; tunes random-forest parameters using training-only cross-validation.
+- Reports ROC-AUC, PR-AUC, precision, recall, F1, specificity, false-positive rate, confusion matrices, and a training-derived F1 threshold.
+- Compares models with and without `PageValues`, which may not be available at the intended prediction time.
+- Selects K-Means cluster count using silhouette scores and exports segment profiles.
+- Saves the trained bundle and generated results to `models/` and `results/`.
 
-From the project directory, run:
+The full workflow is in [Project_6_Analysis.ipynb](Project_6_Analysis.ipynb). The generated [results/project_6_summary.md](results/project_6_summary.md) contains the run's actual metrics, charts, cluster profiles, findings, and limitations; regenerate it after changing the data or code.
+
+## Run locally
 
 ```powershell
 python Ecommerce_Local_Gradio_App.py
 ```
 
-The app starts on your computer and prints its local URL in the terminal. Open that URL in a browser. Gradio selects an available port automatically; the app does not create a public share link.
+Open the address printed by Gradio. The interface accepts one session at a time, shows the model's purchase probability and decision threshold, assigns a browsing segment, and compares historical segment behavior. Segment conversion rates are descriptive, not individual predictions or causal effects.
 
-## Run the notebook
+The app requires `models/model_bundle.joblib`. Rebuild it with `python project_workflow.py` if it is missing or out of date.
 
-1. Open `Ecommerce_Local_Gradio_App.ipynb` in Jupyter or VS Code.
-2. Select the Python environment where the dependencies are installed.
-3. Set the notebook working directory to the project directory.
-4. Run the cells from top to bottom.
+## Deploy on Railway
 
-The notebook includes a package-installation cell, but installing `requirements.txt` first is recommended so the notebook and standalone app use the same dependencies.
+The repository includes a Dockerfile and Railway configuration. Connect the GitHub repository to Railway, generate a public domain in **Settings > Networking**, and let Railway provide `PORT`. The app binds to `0.0.0.0`, disables Gradio SSR, and does not require a separate model download. Redeploy after rebuilding the model or changing the app.
 
-## Model bundle
+Add the final Railway URL and GitHub repository URL here before submission:
 
-The app first checks for this local file:
+- Deployment: **add the public Railway URL**
+- Repository: **add the public GitHub URL**
 
-```text
-models/model_bundle.joblib
-```
+## Current limitations and future improvements
 
-If the local file is missing, the app downloads the bundle from `Foozer/ecommerce-purchase-model` using `huggingface_hub`. For private repositories, authenticate with Hugging Face before starting the app. Alternatively, export the bundle from the original model-training environment and place it in `models`. The bundle must include the model, scaler, ordered features, numeric columns, month and visitor-type categories, and feature defaults. Only load a joblib model from a repository you trust.
+The analysis report prioritizes several concrete follow-ups: confirm `PageValues` availability at scoring time and compare early-session performance; validate on newer, chronological and user-grouped data; add privacy-conscious drift and latency monitoring; support batch CSV scoring; and set decision thresholds using explicit false-positive and missed-purchase costs.
 
-The saved model was exported with scikit-learn 1.6.1. Loading it with a different scikit-learn version may display a compatibility warning; `joblib` models are not guaranteed to be compatible across versions. For the best compatibility, use the exporter’s scikit-learn version or retrain and export the model with the version used by this project.
-
-## Using the predictor
-
-Enter the session values in the generated controls and submit the form to see:
-
-- The model's predicted outcome
-- Estimated purchase and no-purchase probabilities
-- A chart comparing those probabilities
-
-These are model estimates, not guarantees. They do not establish that changing a session attribute will cause a purchase.
-
-## Troubleshooting
-
-- **Model bundle not found:** confirm `models/model_bundle.joblib` exists and is readable.
-- **Package import error:** install the dependencies in the Python environment selected by your terminal, Jupyter kernel, or VS Code.
-- **Port or launch issue:** check the local URL printed by Gradio. It chooses an available port automatically.
-- **Scikit-learn compatibility warning:** use the version recorded in the model bundle's training/export environment, or retrain and export the bundle with the active version.
-
-## Deploy to Railway
-
-The repository includes `Dockerfile`, `railway.json`, and `Procfile` deployment configuration.
-
-1. Push this project to a GitHub repository.
-2. In Railway, create a new project and select **Deploy from GitHub repo**.
-3. Select the repository and deploy the project.
-4. Railway provides the `PORT` environment variable automatically.
-5. The app binds to `0.0.0.0` when `PORT` is set and must start with the included Python entrypoint.
-
-The Docker build uses Python 3.13 and installs scikit-learn 1.6.1, matching the bundled model. To expose a public URL, open **Settings > Networking** in the Railway service and generate a domain.
-
-### Fixing the Gradio startup-events 500 error
-
-The application disables Gradio SSR mode and binds to Railway's `PORT` on `0.0.0.0`. This prevents the internal `http://localhost:<port>/gradio_api/startup-events` check from being routed through a proxy or Node front-end.
-
-After redeploying, set `PORT` automatically by Railway and do not hardcode port `8080` or port `7860` in the Railway service variables. If the error remains:
-
-1. Open Railway deployment logs and verify the app prints `Running on` at `0.0.0.0:<PORT>`.
-2. Generate or regenerate the public Railway domain.
-3. Redeploy without cached Docker layers.
-
-## Notes
-
-This project runs the prediction interface; it does not train the model. The notebook also notes that the original training workflow may have data-leakage issues. Retrain with leakage-safe preprocessing and evaluation before using its metrics as final coursework results.
+The public deployment URL, complete PDF report, presentation, and 3–5 minute demonstration recording are submission deliverables that must be finalized and verified by the team. The project is observational: model predictions, feature importance, and segment conversion differences do not establish causality.

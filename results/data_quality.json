@@ -1,0 +1,28 @@
+{
+  "source_rows": 12330,
+  "missing_values_total": 0,
+  "missing_values_by_column": {},
+  "exact_duplicate_rows": 125,
+  "duplicate_input_rows_in_duplicate_groups": 201,
+  "duplicate_input_rows_to_remove": 125,
+  "duplicate_input_groups_with_conflicting_targets": 0,
+  "iqr_outlier_counts": {
+    "Administrative": 404,
+    "Administrative_Duration": 1172,
+    "Informational": 2631,
+    "Informational_Duration": 2405,
+    "ProductRelated": 987,
+    "ProductRelated_Duration": 961,
+    "BounceRates": 1551,
+    "ExitRates": 1099,
+    "PageValues": 2730,
+    "SpecialDay": 1251
+  },
+  "target_counts": {
+    "False": 10422,
+    "True": 1908
+  },
+  "target_purchase_rate": 0.15474452554744525,
+  "rows_after_cleaning": 12205,
+  "rows_removed_for_duplicate_inputs": 125
+}
